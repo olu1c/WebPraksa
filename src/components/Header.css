@@ -1,0 +1,19 @@
+.header {
+  position: fixed;       /* fiksira header na vrhu, ostaje pri skrolovanju */
+  top: 0;
+  left: 0;
+  width: 100%;           /* cela širina ekrana */
+  padding: 10px 20px;
+  background-color: #007bff; /* plava pozadina */
+  color: white;           /* boja teksta */
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;          /* omogućava fleks raspored */
+  align-items: center;    /* vertikalno centriranje */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* blaga senka */
+  z-index: 1000;          /* da bude iznad ostalih elemenata */
+}
+
+.header h1 {
+  margin: 0;             /* uklanja default margin */
+}

@@ -1,0 +1,135 @@
+/* Fiksirana navbar traka gore */
+.main-header {
+  position: fixed;    /* uvek na vrhu */
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #2c3e50;  /* tamno plava */
+  padding: 0.5rem 2rem;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  z-index: 100;       /* da bude iznad sadržaja */
+}
+
+/* Flex layout za linkove */
+.nav-bar {
+  display: flex;
+  gap: 2rem;         /* razmak između linkova */
+  align-items: center;
+}
+
+/* Linkovi */
+.nav-link {
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: #f39c12;    /* narandžasta na hover */
+}
+
+/* Aktivni link */
+.nav-link.active {
+  border-bottom: 2px solid #f39c12;
+  padding-bottom: 2px;
+}
+
+/* Pomeranje sadržaja da ne ide ispod navbar-a */
+body, main {
+  margin: 0;
+}
+
+main {
+  padding-top: 60px;  /* visina navbar-a */
+}
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.5rem 2rem;
+}
+
+/* Levih linkova */
+.nav-left {
+  display: flex;
+  gap: 2rem;
+}
+
+/* Desni link (LogOut) pomeren udesno */
+.nav-right {
+  margin-left: auto;       /* gura LogOut na kraj */
+  margin-right: 20px;      /* pomera malo od desnog ruba */
+}
+
+/* MainNavigation.css */
+
+/* Overlay koji prekriva ceo ekran */
+/* Overlay preko celog ekrana */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5); /* tamna pozadina */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Modal box */
+.modal-content {
+  background-color: #ffffff; /* bela pozadina */
+  padding: 20px 30px;
+  border-radius: 8px;
+  text-align: center;
+  width: 300px;
+  max-width: 80%;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  color: #000; /* crni tekst */
+  font-size: 16px;
+}
+
+/* Tekst u modal box-u */
+.modal-content p {
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+/* Dugmad container */
+.modal-buttons {
+  display: flex;
+  justify-content: space-around;
+}
+
+/* Stil dugmadi */
+.modal-buttons button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+/* Dugme Da (crveno) */
+.modal-buttons button:first-child {
+  background-color: #ff4d4f;
+  color: #ffffff; /* beli tekst */
+}
+
+.modal-buttons button:first-child:hover {
+  background-color: #d9363e;
+}
+
+/* Dugme Ne (sivo) */
+.modal-buttons button:last-child {
+  background-color: #f0f0f0; /* svetlo siva */
+  color: #000000; /* crni tekst */
+}
+
+.modal-buttons button:last-child:hover {
+  background-color: #dcdcdc; /* tamnija siva */
+}
