@@ -216,3 +216,28 @@
   background-color: #004d40;
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
+.delete-btn {
+  background-color: #03443d;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background-color: #00796b;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  background-color: #009688;
+}
+
+.delete-btn:hover {
+  background-color: #e53935;
+}

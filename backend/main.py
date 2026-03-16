@@ -80,12 +80,15 @@ async def get_article_datas():
             articleDatas.append({
                 "id": a.id,
                 "naziv": a.naziv,
+                "barkod": a.barkod,
                 "sifraArtikla": a.sifraArtikla,
                 "tarifa": a.tarifa.nazivGrupe if a.tarifa else None,
                 "jedMere":a.jedMere.naziv if a.jedMere else None,
-                "cena": a.cena,            
-                #"prodavnicaId":a.prodavnica.naziv if a.prodavnica else None,
-            })
+                "cena": a.cena,
+                "kolicina":a.kolicina,
+                "usluga": a.usluga,
+                "neaktivna": a.neaktivna,            
+                "prodavnicaID": a.prodavnicaID            })
 
         return {"articleData": articleDatas}
 
@@ -190,6 +193,7 @@ def update_article(article_id: int,article:ArticleCreate,db: Session=Depends(get
     db_article.jedMereID = article.jedMereID
     db_article.grupaID = article.grupaID
     db_article.prodavnicaID = article.prodavnicaID
+    db_article.kolicina=article.kolicina
     db_article.usluga = article.usluga
     db_article.neaktivna = article.neaktivna
 

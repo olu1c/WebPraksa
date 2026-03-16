@@ -13,11 +13,66 @@ export default function ArticlesPage() {
   const [selectedShop, setSelectedShop] = useState(shops[0]?.value || "");
   const [showModal, setShowModal] = useState(false);
   const actionData = useActionData();
-  const[editingArticle,setAditingArticle]=useState(null);
   const [tarife, setTarife] = useState([]);
   const [jedMere, setJedMere] = useState([]);
   const [grupe, setGrupe] = useState([]);
   const [prodavnice, setProdavnice] = useState([]);
+
+  const [formState, setFormState] = useState({
+  id: null,
+  sifraArtikla: "",
+  barkod: "",
+  nazivArtikla: "",
+  tarifaID: "",
+  jedMereID: "",
+  grupaID: "",
+  kolicina: "",
+  prodavnicaID: "",
+  cena: "",
+  usluga: false,
+  neaktivna: false,
+});
+  
+
+  function handleEdit(article) {
+  setFormState({
+    id: article.id,
+    sifraArtikla: article.sifraArtikla,
+    barkod: article.barkod,
+    nazivArtikla: article.naziv,
+    tarifaID: article.tarifaID,
+    kolicina: article.kolicina,
+    jedMereID: article.jedMereID,
+    grupaID: article.grupaID,
+    prodavnicaID: article.prodavnicaID,
+    cena: article.cena,
+    usluga: Boolean(article.usluga),        // ← obavezno boolean
+    neaktivna: Boolean(article.neaktivna),  // ← obavezno boolean
+  });
+  setShowModal(true);
+}
+
+function handleAdd() {
+  setFormState({
+    id: null,
+    sifraArtikla: "",
+    barkod: "",
+    nazivArtikla: "",
+    tarifaID: tarife[0]?.id || "",
+    jedMereID: jedMere[0]?.id || "",
+    grupaID: grupe[0]?.id || "",
+    prodavnicaID: prodavnice[0]?.id || "",
+    kolicina: "",
+    cena: "",
+    usluga: false,
+    neaktivna: false,
+  });
+  setShowModal(true);
+}
+
+
+
+
 
  
   // --- Load dropdown data ---
@@ -29,14 +84,20 @@ export default function ArticlesPage() {
   }, []);
 
   // --- Filter articles ---
-  const filteredData = useMemo(() => {
-    return articles.filter(a => {
-      const matchesSearch =
-        a.naziv.toLowerCase().includes(search.toLowerCase()) ||
-        a.sifraArtikla.toLowerCase().includes(search.toLowerCase());
-      return matchesSearch;
-    });
-  }, [search, articles]);
+const filteredData = useMemo(() => {
+  return articles.filter(a => {
+
+    const matchesSearch =
+      a.naziv.toLowerCase().includes(search.toLowerCase()) ||
+      a.sifraArtikla.toLowerCase().includes(search.toLowerCase());
+
+    const matchesShop =
+      selectedShop ? Number(a.prodavnicaID) === Number(selectedShop) : true;
+
+    return matchesSearch && matchesShop;
+
+  });
+}, [search, articles, selectedShop]);
 
  
 
@@ -58,39 +119,52 @@ export default function ArticlesPage() {
   function closeModal(){
     setShowModal(false);
   }
- function handleEdit(article) {
-  setEditingArticle(article); // postavljamo artikal za izmenu
-  setShowModal(true);         // otvaramo modal
-}
   useEffect(() => {
-  if (!editingArticle) return;
+  if (actionData?.success) {
+    setShowModal(false);
 
-  async function fetchCurrentArticle() {
-    const response = await fetch(`http://localhost:8000/articles/${editingArticle.id}`);
-    const data = await response.json();
-    setEditingArticle(data); // sada imaš najnovije podatke iz baze
+    // funkcija koja mapira ID-jeve na nazive iz dropdown lista
+    const mapArticleForTable = (article) => ({
+      ...article,
+      tarifa: tarife.find(t => t.id === Number(article.tarifaID))?.nazivGrupe || "",
+      jedMere: jedMere.find(j => j.id === Number(article.jedMereID))?.naziv || "",
+      grupa: grupe.find(g => g.id === Number(article.grupaID))?.naziv || "",
+      prodavnica: prodavnice.find(p => p.id === Number(article.prodavnicaID))?.naziv || "",
+      usluga: Boolean(article.usluga),
+      neaktivna: Boolean(article.neaktivna),
+    });
+
+    if (formState.id) {
+      // update artikla
+      setArticles(prev =>
+        prev.map(a =>
+          a.id === formState.id ? mapArticleForTable(actionData.article) : a
+        )
+      );
+    } else {
+      // dodavanje novog artikla
+      setArticles(prev => [...prev, mapArticleForTable(actionData.article)]);
+    }
+
+    // reset forme
+    setFormState({
+      id: null,
+      sifraArtikla: "",
+      barkod: "",
+      nazivArtikla: "",
+      tarifaID: tarife[0]?.id || "",
+      jedMereID: jedMere[0]?.id || "",
+      grupaID: grupe[0]?.id || "",
+      prodavnicaID: prodavnice[0]?.id || "",
+      cena: "",
+      usluga: false,
+      neaktivna: false,
+    });
   }
-
-  fetchCurrentArticle();
-}, [editingArticle?.id]);
- 
-async function handleSave() {
-  const response = await fetch(`http://localhost:8000/articles/${editingArticle.id}`, {
-    method: 'PUT',
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(editingArticle),
-  });
-
-  const updatedArticle = await response.json();
-
-  setArticles(prev =>
-    prev.map(a => (a.id === updatedArticle.id ? updatedArticle : a))
-  );
-
-  setShowModal(false);
-}
+}, [actionData]);
 
   return (
+    
     <div className="articles-page">
       {/* --- Search & Add --- */}
      <div className="search-add-container">
@@ -100,23 +174,42 @@ async function handleSave() {
     value={search}
     onChange={e => setSearch(e.target.value)}
   />
-  <button onClick={() => setShowModal(true)}>Dodaj Artikal</button>
+  <button onClick={handleAdd}>Dodaj Artikal</button>
+  
 </div>
+<div>
+    <label>Prodavnice:</label>
+    <select value={selectedShop}
+    onChange={(e)=>setSelectedShop(e.target.value)}>
+      {shops.map(s=> (
+        <option key={s.value} value={s.value}>{s.label}</option>
+      ))}
+    </select>
+  </div>
 
       {/* --- Modal Form --- */}
   
   {showModal && (
   <div className="modal-overlay">
-    <Form method="post" >
-
+    <Form method="post"  >
+      {formState.id && <input type="hidden" name="id" value={formState.id} />}
+      
       <div className="form-field">
         <div>
           <label htmlFor="sifraArtikla">Šifra artikla</label>
-          <input  name="sifraArtikla" id="sifraArtikla" />
+          <input
+            name="sifraArtikla"
+            value={formState.sifraArtikla}
+            onChange={e => setFormState(prev => ({ ...prev, sifraArtikla: e.target.value }))}
+/>
         </div>
         <div>
           <label htmlFor="barkod">Barkod</label>
-          <input  name="barkod" id="barkod" />
+          <input
+            name="barkod"
+            value={formState.barkod}
+            onChange={e => setFormState(prev => ({ ...prev, barkod: e.target.value }))}
+/>
         </div>
       </div>
       <div>
@@ -124,22 +217,30 @@ async function handleSave() {
       </div>
       <label>Naziv</label>
       <input
-    name="nazivArtikla"
-    
+        name="nazivArtikla"
+        value={formState.nazivArtikla}
+        onChange={e => setFormState(prev => ({ ...prev, nazivArtikla: e.target.value }))}
 />
 
      <div className="three-cols">
   <div className="form-field" style={{ flexDirection: 'column' }}>
     <label htmlFor="cena">Cena</label>
-    <input type="number"  name="cena" id="cena" />
+    <input
+  type="number"
+  name="cena"
+  value={formState.cena}
+  onChange={e => setFormState(prev => ({ ...prev, cena: e.target.value }))}
+/>
   </div>
 
   <div className="form-field" style={{ flexDirection: 'column' }}>
     <label htmlFor="jedMereID">Jedinica mere</label>
     <select
       name="jedMereID"
-      value={editingArticle?.jedMereID || ""}
-      onChange={e => setEditingArticle({...editingArticle, jedMereID: parseInt(e.target.value)})}
+      value={formState.jedMereID}
+      onChange={e => setFormState(prev => ({ ...prev, jedMereID: parseInt(e.target.value) }))}
+
+      
 >
   {jedMere.map(j => (
     <option key={j.id} value={j.id}>{j.naziv}</option>
@@ -150,34 +251,79 @@ async function handleSave() {
   {/* Grupa */}
 <div className="form-field" style={{ flexDirection: 'column' }}>
   <label htmlFor="tarifaID">Tarifa</label>
-  <select name="tarifaID" id="tarifaID" defaultValue={tarife[0]?.id || ""}>
+  <select name="tarifaID" id="tarifaID"
+  value={formState.tarifaID}
+  onChange={e => setFormState(prev => ({ ...prev, tarifaID: parseInt(e.target.value) }))}
+
+   
+ >
     {tarife.map(t => (
       <option key={t.id} value={t.id}>{t.nazivGrupe}</option>
     ))}
   </select>
 </div>
-<div className="form-field" style={{ flexDirection: 'column' }}>
-  <label htmlFor="prodavnicaID">Prodavnica</label>
-  <select name="prodavnicaID" id="prodavnicaID" defaultValue={prodavnice[0]?.id || ""}>
-    {prodavnice.map(p => (
-      <option key={p.id} value={p.id}>{p.naziv}</option>
-    ))}
-  </select>
+<div className="form-field">
+
+  <div>
+    <label htmlFor="prodavnicaID">Prodavnica</label>
+    <select
+      name="prodavnicaID"
+      id="prodavnicaID"
+      value={formState.prodavnicaID}
+      onChange={e =>
+        setFormState(prev => ({
+          ...prev,
+          prodavnicaID: parseInt(e.target.value)
+        }))
+      }
+    >
+      {prodavnice.map(p => (
+        <option key={p.id} value={p.id}>
+          {p.naziv}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <div>
+    <label htmlFor="kolicina">Količina</label>
+    <input
+      id="kolicina"
+      name="kolicina"
+      value={formState.kolicina || ""}
+      onChange={e =>
+        setFormState(prev => ({
+          ...prev,
+          kolicina: e.target.value
+        }))
+      }
+    />
+  </div>
+
 </div>
 
 </div>
 
       <div className="form-field">
         <label>
-          <input type="checkbox" name="usluga" /> Usluga
+          <input type="checkbox" name="usluga"
+          checked={formState.usluga}
+  onChange={e => setFormState(prev => ({ ...prev, usluga: e.target.checked }))}
+         
+   /> Usluga
         </label>
         <label>
-          <input type="checkbox" name="neaktivna" /> Neaktivna
+          
+          <input type="checkbox" name="neaktivna"
+          checked={formState.neaktivna}
+  onChange={e => setFormState(prev => ({ ...prev, neaktivna: e.target.checked }))}
+     />
+    Neaktivna
         </label>
       </div>
 
       <div className="modal-buttons">
-        <button type="submit">Dodaj</button>
+        <button type="submit">{formState.id ? "Izmeni" : "Dodaj"}</button>
         <button type="button" onClick={closeModal}>Odustani</button>
       </div>
 
@@ -208,9 +354,9 @@ async function handleSave() {
               <td>{a.jedMere}</td>
               
               <td>{a.cena}</td>
-              <td>
-                <button onClick={() => handleDelete(a.id)}>Obriši</button>
-                <button onClick={() => handleEdit(a)}>Izmeni</button>
+              <td >
+                <button className="delete-btn" onClick={() => handleDelete(a.id)}>Obriši</button>
+                <button className="edit-btn" onClick={()=> handleEdit(a)} >Izmeni</button>
               </td>
             </tr>
           ))}
