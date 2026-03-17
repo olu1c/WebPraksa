@@ -6,7 +6,7 @@ import './ArticlesPage.css';
 
 export default function ArticlesPage() {
   const articleDatas = useLoaderData();
-  const [articles, setArticles] = useState(articleDatas);
+  const [articles, setArticles] = useState([]);
   const { shops } = useContext(ShopContext);
 
   const [search, setSearch] = useState("");
@@ -17,6 +17,36 @@ export default function ArticlesPage() {
   const [jedMere, setJedMere] = useState([]);
   const [grupe, setGrupe] = useState([]);
   const [prodavnice, setProdavnice] = useState([]);
+  const[page,setPage]=useState(1);
+  const[pageSize]=useState(10);
+  const[totalPages,setTotalPages]=useState(1);
+
+  useEffect(() => {
+  async function loadArticles() {
+    try {
+      const params = new URLSearchParams({
+        page,
+        page_size: pageSize,
+      });
+      if (search) params.append("search", search);
+      if (selectedShop) params.append("shop", selectedShop);
+
+      const res = await fetch(`http://localhost:8000/articleDatas?${params}`);
+      const data = await res.json();
+
+      setArticles(data.data || []);
+      setTotalPages(data.pagination?.total_pages || 1);
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  loadArticles();
+}, [page, search, selectedShop]);
+useEffect(() => {
+  setPage(1);
+}, [search, selectedShop]);
 
   const [formState, setFormState] = useState({
   id: null,
@@ -177,157 +207,151 @@ const filteredData = useMemo(() => {
   <button onClick={handleAdd}>Dodaj Artikal</button>
   
 </div>
-<div>
-    <label>Prodavnice:</label>
-    <select value={selectedShop}
-    onChange={(e)=>setSelectedShop(e.target.value)}>
-      {shops.map(s=> (
-        <option key={s.value} value={s.value}>{s.label}</option>
+<div className="shop-select-wrapper">
+  <div className="shop-select-container">
+    <label htmlFor="shop-select">Prodavnice:</label>
+    <select
+      id="shop-select"
+      value={selectedShop}
+      onChange={(e) => setSelectedShop(e.target.value)}
+    >
+      {shops.map((s) => (
+        <option key={s.value} value={s.value}>
+          {s.label}
+        </option>
       ))}
     </select>
   </div>
+</div>
 
       {/* --- Modal Form --- */}
   
   {showModal && (
   <div className="modal-overlay">
-    <Form method="post"  >
-      {formState.id && <input type="hidden" name="id" value={formState.id} />}
-      
-      <div className="form-field">
-        <div>
-          <label htmlFor="sifraArtikla">Šifra artikla</label>
-          <input
-            name="sifraArtikla"
-            value={formState.sifraArtikla}
-            onChange={e => setFormState(prev => ({ ...prev, sifraArtikla: e.target.value }))}
-/>
-        </div>
-        <div>
-          <label htmlFor="barkod">Barkod</label>
-          <input
-            name="barkod"
-            value={formState.barkod}
-            onChange={e => setFormState(prev => ({ ...prev, barkod: e.target.value }))}
-/>
-        </div>
-      </div>
-      <div>
-        
-      </div>
-      <label>Naziv</label>
+    
+    <Form method="post">
+  {formState.id && <input type="hidden" name="id" value={formState.id} />}
+    <h1>{formState.id ? "Izmenite" : "Dodajte"} artikal</h1>
+  {/* Naziv i Šifra/Barkod */}
+  <div className="form-fields-container">
+    <div className="form-field full-width">
+      <label htmlFor="nazivArtikla">Naziv</label>
       <input
         name="nazivArtikla"
         value={formState.nazivArtikla}
         onChange={e => setFormState(prev => ({ ...prev, nazivArtikla: e.target.value }))}
-/>
+      />
+    </div>
 
-     <div className="three-cols">
-  <div className="form-field" style={{ flexDirection: 'column' }}>
-    <label htmlFor="cena">Cena</label>
-    <input
-  type="number"
-  name="cena"
-  value={formState.cena}
-  onChange={e => setFormState(prev => ({ ...prev, cena: e.target.value }))}
-/>
-  </div>
+    <div className="form-field">
+      <div>
+        <label htmlFor="sifraArtikla">Šifra artikla</label>
+        <input
+          name="sifraArtikla"
+          value={formState.sifraArtikla}
+          onChange={e => setFormState(prev => ({ ...prev, sifraArtikla: e.target.value }))}
+        />
+      </div>
+      <div>
+        <label htmlFor="barkod">Barkod</label>
+        <input
+          name="barkod"
+          value={formState.barkod}
+          onChange={e => setFormState(prev => ({ ...prev, barkod: e.target.value }))}
+        />
+      </div>
+    </div>
 
-  <div className="form-field" style={{ flexDirection: 'column' }}>
-    <label htmlFor="jedMereID">Jedinica mere</label>
-    <select
-      name="jedMereID"
-      value={formState.jedMereID}
-      onChange={e => setFormState(prev => ({ ...prev, jedMereID: parseInt(e.target.value) }))}
-
-      
->
-  {jedMere.map(j => (
-    <option key={j.id} value={j.id}>{j.naziv}</option>
-  ))}
-</select>
-  </div>
-
-  {/* Grupa */}
-<div className="form-field" style={{ flexDirection: 'column' }}>
-  <label htmlFor="tarifaID">Tarifa</label>
-  <select name="tarifaID" id="tarifaID"
-  value={formState.tarifaID}
-  onChange={e => setFormState(prev => ({ ...prev, tarifaID: parseInt(e.target.value) }))}
-
-   
- >
-    {tarife.map(t => (
-      <option key={t.id} value={t.id}>{t.nazivGrupe}</option>
-    ))}
-  </select>
-</div>
-<div className="form-field">
-
-  <div>
-    <label htmlFor="prodavnicaID">Prodavnica</label>
-    <select
-      name="prodavnicaID"
-      id="prodavnicaID"
-      value={formState.prodavnicaID}
-      onChange={e =>
-        setFormState(prev => ({
-          ...prev,
-          prodavnicaID: parseInt(e.target.value)
-        }))
-      }
-    >
-      {prodavnice.map(p => (
-        <option key={p.id} value={p.id}>
-          {p.naziv}
-        </option>
-      ))}
-    </select>
-  </div>
-
-  <div>
-    <label htmlFor="kolicina">Količina</label>
-    <input
-      id="kolicina"
-      name="kolicina"
-      value={formState.kolicina || ""}
-      onChange={e =>
-        setFormState(prev => ({
-          ...prev,
-          kolicina: e.target.value
-        }))
-      }
-    />
-  </div>
-
-</div>
-
-</div>
+    {/* Tri kolone: Cena, Jedinica mere, Tarifa */}
+    <div className="three-cols">
+      <div className="form-field">
+        <label htmlFor="cena">Cena</label>
+        <input
+          type="number"
+          name="cena"
+          value={formState.cena}
+          onChange={e => setFormState(prev => ({ ...prev, cena: e.target.value }))}
+        />
+      </div>
 
       <div className="form-field">
-        <label>
-          <input type="checkbox" name="usluga"
+        <label htmlFor="jedMereID">Jedinica mere</label>
+        <select
+          name="jedMereID"
+          value={formState.jedMereID}
+          onChange={e => setFormState(prev => ({ ...prev, jedMereID: parseInt(e.target.value) }))}
+        >
+          {jedMere.map(j => (
+            <option key={j.id} value={j.id}>{j.naziv}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="tarifaID">Tarifa</label>
+        <select
+          name="tarifaID"
+          value={formState.tarifaID}
+          onChange={e => setFormState(prev => ({ ...prev, tarifaID: parseInt(e.target.value) }))}
+        >
+          {tarife.map(t => (
+            <option key={t.id} value={t.id}>{t.nazivGrupe}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    {/* Prodavnica + Količina (dve kolone) */}
+    <div className="form-field shop-quantity-row">
+      <div>
+        <label htmlFor="prodavnicaID">Prodavnica</label>
+        <select
+          name="prodavnicaID"
+          value={formState.prodavnicaID}
+          onChange={e => setFormState(prev => ({ ...prev, prodavnicaID: parseInt(e.target.value) }))}
+        >
+          {prodavnice.map(p => (
+            <option key={p.id} value={p.id}>{p.naziv}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="kolicina">Količina</label>
+        <input
+          name="kolicina"
+          value={formState.kolicina || ""}
+          onChange={e => setFormState(prev => ({ ...prev, kolicina: e.target.value }))}
+        />
+      </div>
+    </div>
+
+    {/* Checkbox polja */}
+    <div className="form-field full-width">
+      <label>
+        <input
+          type="checkbox"
+          name="usluga"
           checked={formState.usluga}
-  onChange={e => setFormState(prev => ({ ...prev, usluga: e.target.checked }))}
-         
-   /> Usluga
-        </label>
-        <label>
-          
-          <input type="checkbox" name="neaktivna"
+          onChange={e => setFormState(prev => ({ ...prev, usluga: e.target.checked }))}
+        /> Usluga
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          name="neaktivna"
           checked={formState.neaktivna}
-  onChange={e => setFormState(prev => ({ ...prev, neaktivna: e.target.checked }))}
-     />
-    Neaktivna
-        </label>
-      </div>
+          onChange={e => setFormState(prev => ({ ...prev, neaktivna: e.target.checked }))}
+        /> Neaktivna
+      </label>
+    </div>
+  </div>
 
-      <div className="modal-buttons">
-        <button type="submit">{formState.id ? "Izmeni" : "Dodaj"}</button>
-        <button type="button" onClick={closeModal}>Odustani</button>
-      </div>
-
-    </Form>
+  {/* Dugmad */}
+  <div className="modal-buttons">
+    <button type="submit">{formState.id ? "Izmeni" : "Dodaj"}</button>
+    <button type="button" onClick={closeModal}>Odustani</button>
+  </div>
+</Form>
   </div>
 )}
       
@@ -362,6 +386,23 @@ const filteredData = useMemo(() => {
           ))}
         </tbody>
       </table>
+      <div className="pagination">
+  <button
+    disabled={page === 1}
+    onClick={() => setPage(prev => prev - 1)}
+  >
+    Prethodna
+  </button>
+
+  <span>Strana {page} / {totalPages}</span>
+
+  <button
+    disabled={page === totalPages}
+    onClick={() => setPage(prev => prev + 1)}
+  >
+    Sledeća
+  </button>
+</div>
     </div>
   );
 }

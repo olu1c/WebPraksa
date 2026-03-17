@@ -27,9 +27,9 @@ function StoreChart({ name, data }) {
 }
 
 export default function HomePage() {
-  //const shopDatas=useLoaderData(); //ucitavam podatke
+  const shopDatas=useLoaderData(); //ucitavam podatke
   const{shops}=useContext(ShopContext);
-const [selectedShop, setSelectedShop] = useState(shops[0]?.value || ""); 
+  const [selectedShop, setSelectedShop] = useState(shops[0]?.value || ""); 
  function handleChange(event){
     setSelectedShop(event.target.value);
   }
@@ -54,13 +54,13 @@ const [selectedShop, setSelectedShop] = useState(shops[0]?.value || "");
         }}
       >
      
-        
+      
 
       </div>
     </div>
   );
 }
-/*
+
 export async function loader() {
   
   const response = await fetch('http://localhost:8000/shopDatas');
@@ -72,4 +72,4 @@ export async function loader() {
   const resData = await response.json();
   return resData.shopDatas; 
 }
-  */
+  

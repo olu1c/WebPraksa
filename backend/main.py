@@ -8,7 +8,7 @@ from database import SessionLocal, Base, engine,get_db
 from models import Prodavnica,Artikli,Grupa,Tarife,JedMere,Podgrupa
 from sqlalchemy.orm import joinedload
 from typing import Optional
-
+from fastapi import Query 
 
 
 SECRET_KEY="tajni_kljuc_123"
@@ -64,18 +64,39 @@ async def get_shop_datas():
         return {"shopDatas": shopDatas}
     finally:
         session.close()
-
-# ----- Article Datas -----
 @app.get('/articleDatas')
-async def get_article_datas():
+async def get_article_datas(
+    page: int = 1,
+    page_size: int = 10,
+    search: str = "",
+    shop: int | None = None 
+):
     session: Session = SessionLocal()
     try:
-        articles = session.query(Artikli).options(
+        query = session.query(Artikli).options(
             joinedload(Artikli.tarifa),
             joinedload(Artikli.jedMere),
-            ).limit(50).all()
-        articleDatas = []
+        )
 
+        # --- FILTER PRE pagination ---
+        if search:
+            query = query.filter(
+                Artikli.naziv.ilike(f"%{search}%") |
+                Artikli.sifraArtikla.ilike(f"%{search}%")
+            )
+        if shop:
+            query = query.filter(Artikli.prodavnicaID == shop)
+
+        # ukupno po filteru
+        total = query.count()  
+
+        # --- PAGINATION ---
+        articles = query.order_by(Artikli.id) \
+                        .offset((page - 1) * page_size) \
+                        .limit(page_size) \
+                        .all()
+
+        articleDatas = []
         for a in articles:
             articleDatas.append({
                 "id": a.id,
@@ -83,19 +104,26 @@ async def get_article_datas():
                 "barkod": a.barkod,
                 "sifraArtikla": a.sifraArtikla,
                 "tarifa": a.tarifa.nazivGrupe if a.tarifa else None,
-                "jedMere":a.jedMere.naziv if a.jedMere else None,
+                "jedMere": a.jedMere.naziv if a.jedMere else None,
                 "cena": a.cena,
-                "kolicina":a.kolicina,
+                "kolicina": a.kolicina,
                 "usluga": a.usluga,
-                "neaktivna": a.neaktivna,            
-                "prodavnicaID": a.prodavnicaID            })
+                "neaktivna": a.neaktivna,
+                "prodavnicaID": a.prodavnicaID
+            })
 
-        return {"articleData": articleDatas}
+        return {
+            "data": articleDatas,
+            "pagination": {
+                "total": total,
+                "page": page,
+                "page_size": page_size,
+                "total_pages": (total + page_size - 1) // page_size
+            }
+        }
 
     finally:
         session.close()
-
-
 
 class ArticleCreate(BaseModel):
     nazivArtikla: str

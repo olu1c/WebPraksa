@@ -241,3 +241,54 @@
 .delete-btn:hover {
   background-color: #e53935;
 }
+.form-field.shop-quantity-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* dve kolone */
+  gap: 20px; /* razmak između kolona */
+}
+
+.form-field.shop-quantity-row > div {
+  display: flex;
+  flex-direction: column; /* labela iznad inputa/selecta */
+}
+
+.shop-select-wrapper {
+  display: flex;
+  justify-content: center; /* horizontalno centriranje */
+  margin: 20px 0;          /* razmak od vrha/dna */
+}
+
+.shop-select-container {
+  display: flex;
+  flex-direction: column; /* labela iznad selecta */
+  width: 250px;           /* širina bloka */
+  font-family: Arial, sans-serif;
+}
+
+.shop-select-container label {
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.shop-select-container select {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  background-color: #f9f9f9;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.shop-select-container select:hover {
+  border-color: #00796b;
+  box-shadow: 0 0 5px rgba(0,121,107,0.3);
+}
+
+.shop-select-container select:focus {
+  outline: none;
+  border-color: #00796b;
+  box-shadow: 0 0 8px rgba(0,121,107,0.5);
+}
